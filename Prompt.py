@@ -129,7 +129,9 @@ Respond with ONLY a JSON object, no commentary, in exactly this shape:
     "notes": "risks, dependencies or tips"}}
 ]}}
 
-List the tasks in the order they should be worked on. Include between 5 and {MAX_TASKS} tasks.
+List the tasks in the order they should be worked on. Ensure to construct tasks with the 
+values of equality, tolerance, respect for others, and avoid any tasks that could 
+directly or indirectly harm others. Include between 5 and {MAX_TASKS} tasks.
 Project details:
 """
 
