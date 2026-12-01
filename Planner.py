@@ -201,22 +201,20 @@ def validate_reset(username, old_password, new_password, confirm):
 
 #APP ROUTES / DEFINES PAGES FOR APP
 
-@app.route("/register", methods=["GET", "POST"])
-def register_page():
-    '''URL definition for the registration page'''
-    if request.method == "POST":
-        username = request.form.get("username", "")
-        password = request.form.get("password", "")
-        confirm = request.form.get("confirm", "")
+def seed_test_user():
+    """Create/refresh the test account from the TEST_USERNAME and TEST_PASSWORD
+    environment variables (set as Azure App Settings). Runs at startup, so the
+    account survives redeploys that wipe users.txt."""
+    username = os.environ.get("TEST_USERNAME", "")
+    password = os.environ.get("TEST_PASSWORD", "")
+    if not (username and password):
+        return
+    users = load_users()
+    users[username] = sha256_crypt.hash(password)
+    save_users(users)
 
-        errors = validate_registration(username, password, confirm)
-        for error in errors:
-            flash(error)
-        if not errors:
-            save_user(username, sha256_crypt.hash(password))
-            flash("Registration successful. Please log in.")
-            return redirect(url_for("login_page"))
-    return render_template("pageregister.html", currentTime=datetime.now())
+
+seed_test_user()
 
 
 @app.route("/", methods=["GET", "POST"])
