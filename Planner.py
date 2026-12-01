@@ -436,52 +436,6 @@ def save_task_users(sql_database, task_id, task, extra_users):
                 (task["group_id"], name))
 
 
-#TESTING APP ROUTE! initializes DB
-@app.route("/initialize")
-def init_db():
-
-    #Creates variable for connected database
-    sql_database = sqlite3.connect("planner_data.db")
-
-    cursor = sql_database.cursor()
-
-    # Create tables associated with task card data and project users
-    create_tables(cursor)
-
-
-    # Insert a record into planner_data.db with test data
-    cursor.execute(
-    """
-    INSERT INTO messages
-        (task_name, group_id, task_status, task_priority,
-         task_description, task_assigned_user, task_notes)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    """,
-    ("Task Name 01", "group_1", "Not Started", "Medium",
-     "Sample description", "unassigned", "sample notes")
-)
-
-    #close and save database data
-
-    sql_database.commit()
-    sql_database.close()
-    return "Database initialized!"
-
-#TESTING APP ROUTE! app route to load message data from database
-@app.route("/messages")
-def get_messages():
-
-    #Creates variable for connected database
-    sql_database = sqlite3.connect("planner_data.db")
-
-    cursor = sql_database.cursor()
-
-    #Selects all data from database and prints it
-    cursor.execute("SELECT * FROM messages")
-    rows = cursor.fetchall()
-    sql_database.close()
-    return str(rows)
-
 #URL & page definitions
 @app.route("/main")
 def main_page():
