@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import logging
 import os
@@ -9,7 +11,7 @@ import time
 from datetime import date, datetime
 from functools import wraps
 from flask import (Flask, flash, redirect, render_template, request,
-                   session, url_for)
+                   session, url_for, Response)
 from passlib.hash import sha256_crypt
 
 import Prompt
@@ -501,6 +503,45 @@ def main_page():
         sql_database.close()
 
     return render_template('main.html', tasks=tasks)
+
+
+@app.route("/tasks/export")
+@login_required
+def export_my_tasks():
+    """Export tasks assigned to the authenticated user, including shared tasks."""
+    username = session["username"]
+    db = get_db()
+    try:
+        tasks = db.execute("""
+            SELECT m.* FROM messages AS m
+            WHERE m.task_assigned_user = ? COLLATE NOCASE
+               OR EXISTS (SELECT 1 FROM task_users AS u
+                          WHERE u.task_id = m.id AND u.username = ? COLLATE NOCASE)
+            ORDER BY m.id
+        """, (username, username)).fetchall()
+    finally:
+        db.close()
+
+    def safe_cell(value):
+        text = str(value) if value is not None else ""
+        # Prevent spreadsheet formula injection from user-entered text.
+        if text.lstrip().startswith(("=", "+", "-", "@")) or text.startswith(("\t", "\r", "\n")):
+            return "'" + text
+        return text
+
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Task", "Group", "Status", "Priority", "Primary assignee",
+                     "Start date", "Due date", "Completed", "Description", "Notes"])
+    for task in tasks:
+        writer.writerow([safe_cell(v) for v in (
+            task["id"], task["task_name"], task["group_id"], task["task_status"],
+            task["task_priority"], task["task_assigned_user"], task["start_date"],
+            task["due_date"], "Yes" if task["completed"] else "No",
+            task["task_description"], task["task_notes"])])
+    return Response("\ufeff" + output.getvalue(), content_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=my_tasks.csv",
+                             "Cache-Control": "no-store"})
 
 
 @app.route("/tasks/new")

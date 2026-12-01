@@ -21,10 +21,10 @@
       <div class="summary-card"><span class="summary-label">AI-powered planning</span><div class="summary-value accent">Generate</div><div class="summary-caption">Draft project plans with Gemini</div></div>
     </section>
     <section class="panel" aria-labelledby="task-list-title">
-      <div class="panel-heading"><div><h2 id="task-list-title">Project tasks</h2><p>All tasks in creation order</p></div><span class="pill">{{ tasks|length }} total</span></div>
+      <div class="panel-heading"><div><h2 id="task-list-title">Project tasks</h2><p>All tasks in creation order</p></div><div class="action-group"><span class="pill">{{ tasks|length }} total</span>{% if session.get("username") %}<a class="btn btn-secondary" href="{{ url_for('export_my_tasks') }}">Export My Tasks (CSV)</a>{% endif %}</div></div>
       {% if tasks %}
-      <div class="table-scroll"><table>
-        <thead><tr><th>#</th><th>Task</th><th>Group</th><th>Status</th><th>Priority</th><th>Assigned</th><th>Start</th><th>Due</th><th>Done</th><th>Description</th><th>Notes</th><th>Actions</th></tr></thead>
+      <div class="table-scroll task-table-scroll" tabindex="0" role="region" aria-label="Project tasks table"><table class="task-table">
+        <thead><tr><th>#</th><th>Task</th><th>Group</th><th>Status</th><th>Priority</th><th>Assigned</th><th>Start</th><th>Due</th><th>Done</th><th>Description</th><th>Notes</th><th class="task-action-cell">Actions</th></tr></thead>
         <tbody>
         {% for task in tasks %}
         <tr>
@@ -37,7 +37,7 @@
           <td>{{ task['start_date'] or '—' }}</td><td>{{ task['due_date'] or '—' }}</td>
           <td>{{ 'Yes' if task['completed'] else 'No' }}</td>
           <td class="task-details">{{ task['task_description'] }}</td><td class="task-details">{{ task['task_notes'] }}</td>
-          <td><div class="table-actions"><a class="btn btn-secondary btn-small" href="{{ url_for('edit_task_page', task_id=task['id']) }}">Edit</a><form method="post" action="{{ url_for('delete_task', task_id=task['id']) }}" onsubmit="return confirm('Delete this task? This cannot be undone.');"><button class="btn-danger" type="submit">Delete</button></form></div></td>
+          <td class="task-action-cell"><div class="table-actions"><a class="btn btn-secondary btn-small" href="{{ url_for('edit_task_page', task_id=task['id']) }}">Edit</a><form method="post" action="{{ url_for('delete_task', task_id=task['id']) }}" onsubmit="return confirm('Delete this task? This cannot be undone.');"><button class="btn-danger" type="submit">Delete</button></form></div></td>
         </tr>
         {% endfor %}
         </tbody>
