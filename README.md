@@ -1,6 +1,6 @@
 # Planner
 
-a collaborative capstone project designed to help create and manage large-scale projects.
+A collaborative capstone project designed to help create and manage large-scale projects.
 
 # Requirements
 
