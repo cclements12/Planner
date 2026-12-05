@@ -1,3 +1,5 @@
+# Planner
+
 # About
 
 A collaborative capstone project designed to help create and manage large-scale projects.
